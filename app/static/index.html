@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HelloFresh — мои блюда</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>">
+<style>
+:root{--bg:#f8f7f2;--card:#fff;--ink:#242424;--muted:#6b6b6b;--green:#067a46;--lime:#91c11e;--chip:#efebe2;--line:#e4e0d6;--sel:#067a46}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0}
+.logo{font-weight:800;font-size:20px;color:var(--green);white-space:nowrap}
+.logo span{color:var(--lime)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.skip{color:#999;border-style:dashed}
+.tab.skip.on{background:#999;border-color:#999;color:#fff}
+.note{background:#fff3cd;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px}
+.chip{background:var(--chip);border:0;border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--green);color:#fff}
+h2{font-size:22px;margin:22px 0 10px}
+.info{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:16px;color:var(--muted);font-size:14px}
+.info b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);cursor:pointer;display:flex;flex-direction:column;position:relative;transition:transform .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.card img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#ddd;display:block}
+.card .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.card .t{font-weight:700;font-size:16px;line-height:1.25}
+.card .h{color:var(--muted);font-size:13.5px}
+.card .sv{color:#9a9a9a;font-size:12px;font-style:italic}
+.card .s{display:flex;gap:10px;color:var(--muted);font-size:13px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 7px;border-radius:4px;letter-spacing:.02em}
+.card .badge{position:absolute;top:10px;left:10px}
+.qty{position:absolute;top:10px;right:10px;background:var(--sel);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:3px 9px}
+.price{color:#b5360f;font-weight:600}
+.empty{color:var(--muted);padding:20px 0}
+dialog{border:0;padding:0;border-radius:14px;max-width:780px;width:calc(100% - 20px);max-height:calc(100% - 20px);background:var(--bg);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.hero{position:relative;color:#fff}
+.hero img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.hero .ov{position:absolute;inset:auto 0 0 0;padding:60px 26px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.hero h1{margin:0;font-size:32px;line-height:1.1;font-weight:800}
+.hero p{margin:6px 0 0;font-size:16px}
+.hero .svn{opacity:.75;font-size:13px;font-style:italic;margin-top:4px}
+.close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #222;background:#fff;font-size:24px;cursor:pointer;line-height:1}
+.mb{padding:14px 26px 26px}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin:10px 0}
+.stats div small{display:block;font-weight:700;font-size:12px}
+.stats div span{font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:8px;padding:7px 14px;font-weight:700;color:var(--ink);text-decoration:none;background:#fff;font-size:14px;cursor:pointer}
+.btn.dark{background:var(--ink);color:#fff}
+h3{font-size:19px;margin:22px 0 10px}
+.addons{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.addon{flex:0 0 160px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.addon img{width:100%;aspect-ratio:3/2;object-fit:cover;background:#eee;display:block}
+.addon div{padding:8px 10px;font-size:13.5px}
+.addon b{display:block;font-weight:600;color:#444}
+.addon .sv{color:#999;font-size:11.5px;font-style:italic}
+.desc{white-space:pre-line}
+.serv{display:flex;gap:4px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.serv button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 11px;cursor:pointer;font:inherit}
+.serv button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ingr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px}
+.ing{display:flex;gap:10px;align-items:center}
+.ing img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.ing .q{font-weight:700;font-size:13.5px}
+.ing .sv{color:#999;font-size:11.5px;font-style:italic}
+.muted{color:var(--muted)}
+table.nutr{border-collapse:collapse;width:100%;max-width:420px;background:#fff;border-radius:8px;overflow:hidden}
+table.nutr td{padding:6px 12px;border-bottom:1px solid var(--line)}
+table.nutr td:last-child{text-align:right;font-weight:600}
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+.step img{width:100%;border-radius:8px;aspect-ratio:3/2;object-fit:cover;background:#eee}
+.step .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:6px}
+.step p{margin:0 0 6px}
+.amt{font-weight:700;color:var(--green);white-space:nowrap}
+.untr{background:#fff3cd;border-radius:6px;padding:6px 10px;font-size:13px;margin-top:10px}
+footer{color:var(--muted);font-size:12.5px;padding:30px 0}
+@media(max-width:640px){.step{grid-template-columns:1fr}.hero h1{font-size:24px}.mb{padding:12px 16px 20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div class="logo">Hello<span>Fresh</span> · меню</div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="info" id="info"></div>
+  <h2 id="mineh">Мои блюда</h2>
+  <div class="grid" id="grid"></div>
+  <section id="addons"></section>
+  <footer id="foot"></footer>
+</main>
+
+<dialog id="dlg"></dialog>
+
+<script>
+const DIFF = {1: "Легко", 2: "Средне", 3: "Сложно"};
+const MON = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const WD = ["вс","пн","вт","ср","чт","пт","сб"];
+const UNIT = {kcal: "ккал", kJ: "кДж", g: "г", mg: "мг"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const img = (p, w) => !p ? "" : p.startsWith("http") ? p : `https://img.hellofresh.com/w_${w},q_auto,f_auto,c_limit,fl_lossy/hellofresh_s3${p}`;
+const kr = ore => ore == null ? "" : (ore / 100).toFixed(2).replace(".", ",") + " kr";
+const num = n => n == null ? "" : String(Math.round(n * 100) / 100).replace(".", ",");
+const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one
+  : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many;
+const date = iso => { if (!iso) return ""; const d = new Date(iso); return `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`; };
+
+let weeks = null, data = null;
+const state = {serv: null};
+
+async function loadWeeks() {
+  weeks = await (await fetch("data/weeks.json", {cache: "no-cache"})).json();
+  const fromHash = location.hash.slice(1).split("/")[0];
+  const now = new Date();
+  const delivered = weeks.weeks.filter(w => w.delivery && new Date(w.delivery) <= now && w.count);
+  const pick = weeks.weeks.find(w => w.week === fromHash) || delivered[delivered.length - 1]
+    || weeks.weeks.find(w => w.week === weeks.current) || weeks.weeks[weeks.weeks.length - 1];
+  $("#tabs").innerHTML = weeks.weeks.map(w =>
+    `<button class="tab${w.skipped ? " skip" : ""}" data-w="${w.week}">Неделя ${+w.week.split("-W")[1]} <small>· ${esc(w.label)} · ${w.skipped ? "пропуск" : w.count}</small></button>`).join("");
+  $("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (b) location.hash = b.dataset.w; };
+  await loadWeek(pick.week);
+}
+
+async function loadWeek(week) {
+  data = await (await fetch(`data/${week}.json`, {cache: "no-cache"})).json();
+  state.serv = String(data.servings);
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.w === week));
+  const d = data.delivery;
+  const product = data.product
+    ? data.product.replace(/Klassisk - (\d+) måltider för (\d+) personer/, (_, m, p) =>
+        `Классический набор: ${m} ${plural(+m, "блюдо", "блюда", "блюд")} на ${p} ${plural(+p, "персону", "персоны", "персон")}`)
+    : `${data.servings} порции`;
+  $("#info").innerHTML = data.skipped ? `<b>Неделя пропущена</b>${d && d.date ? ` · доставки ${date(d.date)} не будет` : ""}` : [
+    `<b>${esc(product)}</b>`,
+    d && d.date ? `доставка: <b>${date(d.date)}</b>` : "",
+    d && d.cutoff && new Date(d.cutoff) > new Date() ? `изменить выбор до <b>${date(d.cutoff)}</b>` : "",
+  ].filter(Boolean).join(" · ");
+  $("#foot").textContent = `Обновлено: ${new Date(data.generated).toLocaleString("ru-RU")} · источник: hellofresh.se · перевод: LLM`;
+  render();
+  openFromHash();
+}
+
+function badge(l) {
+  return l ? `<span class="badge" style="background:${esc(l.bg)};color:${esc(l.fg)}">${esc(l.t)}</span>` : "";
+}
+
+function card(m) {
+  return `<div class="card" data-i="${m.i}">
+    ${badge(m.label)}${m.sel > 1 ? `<span class="qty">×${m.sel}</span>` : ""}
+    <img loading="lazy" src="${img(m.img, 600)}" alt="">
+    <div class="b">
+      <div class="t">${esc(m.n)}</div>
+      <div class="h">${esc(m.h)}</div>
+      <div class="sv">${esc(m.sv.n)}</div>
+      <div class="s">
+        ${m.time ? `<span>⏱ ${m.time} мин</span>` : ""}
+        ${m.kcal ? `<span>🔥 ${num(m.kcal)} ккал</span>` : ""}
+        ${m.prot ? `<span>💪 ${num(m.prot)} г</span>` : ""}
+        ${m.charge ? `<span class="price">+${kr(m.charge)} / порция</span>` : ""}
+        ${m.soldOut ? `<span class="price">распродано</span>` : ""}
+      </div>
+    </div></div>`;
+}
+
+function render() {
+  $("#mineh").textContent = data.skipped ? "" : `Мои блюда (${data.meals.length})`;
+  $("#grid").innerHTML = data.skipped ? "" : (data.preselected
+      ? `<div class="note" style="grid-column:1/-1">Блюда ещё не выбраны — показан выбор HelloFresh по умолчанию.</div>` : "")
+    + (data.meals.map(card).join("") || `<div class="empty">На эту неделю блюда не выбраны</div>`);
+  $("#addons").innerHTML = data.myAddons.length ? `<h2>Дополнения в заказе</h2><div class="addons">${data.myAddons.map(a =>
+      `<div class="addon"><img loading="lazy" src="${img(a.img, 320)}" alt=""><div><b>${esc(a.n)}${a.q > 1 ? " ×" + a.q : ""}</b><span class="sv">${esc(a.sv)}</span></div></div>`).join("")}</div>` : "";
+}
+
+function amount(a) {
+  if (!a) return "";
+  const [v, u] = a;
+  if (v == null || v === 0) return u ? esc(u) : "по вкусу";
+  return `${num(v)} ${esc(u)}`;
+}
+
+function ingredientsHtml(m) {
+  const yields = Object.keys(m.ingr[0]?.a || {}).sort((a, b) => a - b);
+  if (!yields.includes(state.serv)) state.serv = yields.includes(String(data.servings)) ? String(data.servings) : yields[0];
+  const one = i => `<div class="ing"><img loading="lazy" src="${img(i.img, 120)}" alt="">
+      <div><div class="q">${amount(i.a[state.serv])}</div><div>${esc(i.n)}</div><div class="sv">${esc(i.sv)}</div></div></div>`;
+  const inBox = m.ingr.filter(i => i.ship), pantry = m.ingr.filter(i => !i.ship);
+  return `<div class="serv">Порций: ${yields.map(y => `<button data-serv="${y}" class="${y === state.serv ? "on" : ""}">${y}</button>`).join("")}</div>
+    <div class="ingr">${inBox.map(one).join("")}</div>
+    ${pantry.length ? `<h3 style="font-size:16px">Из вашей кухни</h3><div class="ingr">${pantry.map(one).join("")}</div>` : ""}`;
+}
+
+// Step text carries [[i<k>|word]] / [[i<k>*|word]] markers pointing at m.ingr[k].
+function inlineAmounts(html, m) {
+  return html.replace(/\[\[i(\d+)(\*?)\|([^\[\]|]+)\]\]/g, (_, k, part, word) => {
+    const a = m.ingr[+k]?.a[state.serv];
+    if (!a || a[0] == null || a[0] === 0) return word;
+    return `${word} <span class="amt">(${part ? "из " : ""}${amount(a)})</span>`;
+  });
+}
+
+function stepsHtml(m) {
+  return m.steps.map((s, k) => `<div class="step">
+      ${s.img ? `<img loading="lazy" src="${img(s.img, 520)}" alt="">` : "<div></div>"}
+      <div><span class="n">${k + 1}</span>${(s.t || "").split("\n").filter(Boolean)
+        .map(p => `<p>${inlineAmounts(esc(p), m)}</p>`).join("")}</div></div>`).join("");
+}
+
+function openMeal(i) {
+  const m = data.meals.find(x => x.i === +i);
+  if (!m) return;
+  const dlg = $("#dlg");
+  const parent = m.parent != null ? data.meals.find(x => x.i === m.parent) : null;
+  const base = parent || m;
+  dlg.innerHTML = `
+  <div class="hero"><img src="${img(m.img, 900)}" alt="">
+    <button class="close" aria-label="Закрыть">×</button>
+    <div class="ov"><h1>${esc(m.n)}</h1><p>${esc(m.h)}</p><div class="svn">${esc(m.sv.n)} — ${esc(m.sv.h)}</div></div></div>
+  <div class="mb">
+    <div class="row">${badge(m.label)}
+      ${m.charge ? `<span class="badge" style="background:#fbe3d9;color:#b5360f">+${kr(m.charge)} / порция</span>` : ""}</div>
+    <div class="stats">
+      ${m.time ? `<div><small>Всего</small><span>⏱ ${m.time} мин</span></div>` : ""}
+      ${m.kcal ? `<div><small>Калории</small><span>🔥 ${num(m.kcal)} ккал</span></div>` : ""}
+      ${m.prot ? `<div><small>Белок</small><span>💪 ${num(m.prot)} г</span></div>` : ""}
+      ${m.diff ? `<div><small>Сложность</small><span>📶 ${DIFF[m.diff] || m.diff}</span></div>` : ""}
+    </div>
+    <div class="row">${[...m.tags, ...m.cuisines].map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    <div class="row">${m.url ? `<a class="btn dark" href="${esc(m.url)}" target="_blank" rel="noopener">Открыть на HelloFresh ↗</a>` : ""}
+      ${parent ? `<button class="btn" data-open="${parent.i}">← Основной вариант</button>` : ""}</div>
+    ${!m.tr ? `<div class="untr">Перевод ещё не готов — показан оригинал. Обновится при следующем запуске.</div>` : ""}
+    ${base.vars.length ? `<h3>${esc(base.varTitle || "Изменить белок")}</h3><div class="row">${base.vars.map(v =>
+      `<button class="chip${v.i === m.i ? " on" : ""}" data-open="${v.i}">${esc(v.n)}</button>`).join("")}</div>` : ""}
+    ${m.addons.length ? `<h3>Ещё вкуснее с</h3><div class="addons">${m.addons.map(a =>
+      `<div class="addon"><img loading="lazy" src="${img(a.img, 320)}" alt=""><div><b>${esc(a.n)}</b><span class="sv">${esc(a.sv)}</span>
+       ${a.p != null ? `<div class="price">+${kr(a.p)} <small class="muted">за порцию</small></div>` : ""}</div></div>`).join("")}</div>` : ""}
+    ${m.desc ? `<h3>Описание</h3><div class="desc">${esc(m.desc)}</div>` : ""}
+    <h3>Ингредиенты</h3><div id="ingr">${ingredientsHtml(m)}</div>
+    ${m.allergens.length ? `<p><b>Аллергены:</b> ${m.allergens.map(esc).join(", ")}</p>` : ""}
+    ${m.traces.length ? `<p class="muted"><b>Может содержать следы:</b> ${m.traces.map(esc).join(", ")}</p>` : ""}
+    ${m.utensils.length ? `<h3>Посуда и приборы</h3><div class="row">${m.utensils.map(u => `<span class="chip">${esc(u)}</span>`).join("")}</div>` : ""}
+    ${m.nutr.length ? `<h3>Пищевая ценность <small class="muted">(на порцию)</small></h3><table class="nutr">${m.nutr.map(n =>
+      `<tr><td>${esc(n.n)}</td><td>${num(n.a)} ${esc(UNIT[n.u] || n.u)}</td></tr>`).join("")}</table>` : ""}
+    ${m.steps.length ? `<h3>Приготовление <small class="muted">(количества на ${state.serv} ${plural(+state.serv, "порцию", "порции", "порций")})</small></h3>
+      <div class="steps" id="steps">${stepsHtml(m)}</div>` : ""}
+  </div>`;
+  dlg.querySelector(".close").onclick = () => dlg.close();
+  dlg.onclick = e => {
+    if (e.target === dlg) return dlg.close();
+    const o = e.target.closest("[data-open]");
+    if (o) { location.hash = `${data.week}/${o.dataset.open}`; return; }
+    const s = e.target.closest("[data-serv]");
+    if (s) {
+      state.serv = s.dataset.serv;
+      dlg.querySelector("#ingr").innerHTML = ingredientsHtml(m);
+      const st = dlg.querySelector("#steps");
+      if (st) {
+        st.innerHTML = stepsHtml(m);
+        st.previousElementSibling.querySelector("small").textContent =
+          `(количества на ${state.serv} ${plural(+state.serv, "порцию", "порции", "порций")})`;
+      }
+    }
+  };
+  dlg.onclose = () => { if (location.hash.includes("/")) history.replaceState(null, "", `#${data.week}`); };
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+
+function openFromHash() {
+  const [w, i] = location.hash.slice(1).split("/");
+  if (i && data && w === data.week) openMeal(i);
+}
+
+window.addEventListener("hashchange", async () => {
+  const w = location.hash.slice(1).split("/")[0];
+  if (w && data && w !== data.week && weeks.weeks.some(x => x.week === w)) {
+    if ($("#dlg").open) $("#dlg").close();
+    await loadWeek(w);
+  } else openFromHash();
+});
+document.addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (c) location.hash = `${data.week}/${c.dataset.i}`;
+});
+loadWeeks().catch(e => {
+  $("#info").innerHTML = `<span class="price">Данные ещё не готовы (${esc(e.message)}). Первый запуск занимает несколько минут.</span>`;
+});
+</script>
+</body>
+</html>
